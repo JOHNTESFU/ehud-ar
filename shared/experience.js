@@ -1,5 +1,7 @@
 // Shared by both versions: start screen, video, sound and the animated picture plane.
 import * as THREE from 'three'
+// Wherever this script was served from (CDN or GitHub Pages), the other files sit beside it.
+export const BASE = new URL('../', document.currentScript.src).href
 const $ = (id) => document.getElementById(id)
 const FADE_IN = 0.5, FADE_OUT = 0.8 // seconds; the real print shows through between loops
 
@@ -18,7 +20,9 @@ export function loadVideo() {
   if (requested) return
   requested = true
   video.preload = 'auto'
-  video.src = lite ? '../assets/art-lite.mp4' : '../assets/art.mp4'
+  const file = lite ? 'assets/art-lite.mp4' : 'assets/art.mp4'
+  video.addEventListener('error', () => { video.src = '../' + file; if (visible) play() }, {once: true}) // backup copy
+  video.src = BASE + file
   if (visible) play()
 }
 function play() {
@@ -93,6 +97,7 @@ export function onStart(run) {
     } catch (e) { console.error(e); fail(CAMERA_HELP) }
   }
   $('go').disabled = false
+  $('go').textContent = 'Start'
 }
 export function ready() { $('start').hidden = true; if (!visible) $('hint').hidden = false }
 document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else if (visible) play() })

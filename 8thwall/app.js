@@ -1,9 +1,10 @@
 import * as THREE from 'three'
-import {makePlane, onStart, ready, found, lost, tick, fail, CAMERA_HELP, loadVideo, lite} from '../shared/experience.js'
+import targetData from './image-targets/art.json'
+import {makePlane, onStart, ready, found, lost, tick, fail, CAMERA_HELP, loadVideo, lite, BASE} from '../shared/experience.js'
 window.THREE = THREE
 
 const engine = window.XR8 ? Promise.resolve() : new Promise((r) => window.addEventListener('xrloaded', r, {once: true}))
-const target = fetch('image-targets/art.json').then((r) => r.json())
+const target = {...targetData, imagePath: BASE + '8thwall/' + targetData.imagePath}
 const slam = engine.then(() => XR8.loadChunk('slam'))
 slam.then(loadVideo, loadVideo)
 const canvas = document.getElementById('camerafeed')
@@ -74,7 +75,7 @@ addEventListener('resize', () => setTimeout(fit, 100))
 
 let added = false
 onStart(async () => {
-  const data = await target
+  const data = target
   await slam
   if (added) XR8.stop()
   XR8.XrController.configure({imageTargetData: [data], disableWorldTracking: !room, enableLighting: false})

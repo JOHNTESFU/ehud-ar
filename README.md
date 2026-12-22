@@ -23,10 +23,19 @@ Try the same link with `?imageonly` on the end: `.../8thwall/?imageonly`. This t
 Use your original high-resolution artwork with exactly the same crop as `assets/art.png`.
 Use matte paper or anti-reflective glass, and put the QR code beside the frame.
 
-## Changing the animation
-Replace `assets/art.mp4` (about 2 MB) and `assets/art-lite.mp4` (about 1 MB, used on modest phones and slow
-connections). The first frame must match the print. Add `?lite` or `?full` to the link to force one version. A different artwork also needs
-new target files: `mindar/art.mind` and `8thwall/image-targets/`.
+## How it loads fast
+GitHub Pages can be very slow in some countries. The pages here are tiny, and everything heavy comes from the
+jsDelivr CDN, which mirrors this public repository at a fixed commit. If the CDN is unreachable, the copies here are used.
+Because the commit is fixed, **changing a file is not enough**: follow the steps below.
+
+## Changing the animation or code
+1. Replace `assets/art.mp4` (about 2 MB) and `assets/art-lite.mp4` (about 1 MB, used on modest phones and slow
+   connections). The first frame must match the print. A different artwork also needs new target files:
+   `mindar/art.mind` and `8thwall/image-targets/`.
+2. Run `./build.sh`, then commit and push.
+3. Run `./build.sh pages`, then commit and push again. This points the pages at the new files.
+
+Add `?lite` or `?full` to the link to force one version of the video.
 
 ## Licences
 MindAR and three.js: MIT. 8th Wall XR Engine: (c) 2026 Niantic Spatial, Inc., limited-use licence in
