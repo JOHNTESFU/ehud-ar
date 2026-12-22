@@ -14,7 +14,7 @@ Scan a QR code, point the phone at the artwork, and the artwork plays in place.
 2. Choose **uploading an existing file**, then drag in everything inside this folder (not the folder itself). Commit.
 3. Open **Settings > Pages**. Under Branch choose `main` and `/ (root)`, then Save.
 4. After a minute or two, open `https://YOUR-NAME.github.io/ehud-ar/` on a computer.
-5. Scan each code with your phone and compare. Download the QR code you prefer from that page.
+5. Choose a mural, scan its code with your phone, and download the QR code from its page.
 
 Do not rename the repository or your account after printing: the QR code would stop working.
 
