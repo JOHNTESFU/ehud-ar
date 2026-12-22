@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EHUD AR test page</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@afd23cad5f0587d2a3b441650ac3ab2eab877477/shared/ar.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@04d695c5c2ccc887b9a927de56065b3085198b26/shared/ar.css">
 <style>
 main{max-width:1100px;margin:auto;padding:28px 20px 40px;display:grid;gap:22px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
@@ -15,10 +15,10 @@ main{max-width:1100px;margin:auto;padding:28px 20px 40px;display:grid;gap:22px}
 <section class="card"><h2>EHUD artwork</h2><canvas id="q8"></canvas><p class="muted">8th Wall. Follows the room as well as the picture.</p><div class="row"><button class="btn" data-dl="8thwall">Download QR code</button><a class="btn" href="8thwall/">Open</a></div></section>
 <section class="card"><h2>EHUD artwork, MindAR</h2><canvas id="qm"></canvas><p class="muted">Follows the picture only.</p><div class="row"><button class="btn" data-dl="mindar">Download QR code</button><a class="btn" href="mindar/">Open</a></div></section>
 </div>
-<img id="target" src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@afd23cad5f0587d2a3b441650ac3ab2eab877477/assets/art.png" alt="The EHUD artwork to scan" width="1088" height="768">
-<img src="works/wall/art.jpg" alt="The Teamwork word wall to scan" width="1344" height="800" style="width:100%;height:auto;display:block">
+<img id="target" src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@04d695c5c2ccc887b9a927de56065b3085198b26/assets/art.png" alt="The EHUD artwork to scan" width="1088" height="768">
+<img src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@04d695c5c2ccc887b9a927de56065b3085198b26/works/wall/art.jpg" alt="The Teamwork word wall to scan" width="1344" height="800" style="width:100%;height:auto;display:block">
 </main>
-<script src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@afd23cad5f0587d2a3b441650ac3ab2eab877477/vendor/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@04d695c5c2ccc887b9a927de56065b3085198b26/vendor/qrcode.js"></script>
 <script>
 const url = (p) => new URL(p + '/', location.href).href
 const opts = {margin: 4, errorCorrectionLevel: 'Q'}
