@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EHUD AR</title>
+<!-- This product includes the XR Engine software developed by Niantic Spatial, Inc.
+Copyright © 2026 Niantic Spatial, Inc. All rights reserved.
+License (including disclaimer of warranties): https://github.com/8thwall/engine/blob/main/LICENSE -->
+<script src="../vendor/8thwall/xr.js" async data-preload-chunks="slam"></script>
+<link rel="stylesheet" href="../shared/ar.css">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;600&display=swap">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/renderers/CSS3DRenderer.js":"../vendor/three/CSS3DRenderer.js"}}</script>
+</head>
+<body><div class="ar">
+<canvas id="camerafeed"></canvas>
+<video id="art" src="../assets/art.mp4" preload="auto" playsinline webkit-playsinline hidden></video>
+<div id="hint" role="status" hidden>Point your camera at the artwork</div>
+<button id="sound" class="btn" hidden></button>
+<main id="start">
+<img src="../assets/art.jpg" alt="The EHUD artwork: a woman in a VR headset and headphones" width="1088" height="768">
+<h1>Bring it to life</h1>
+<p>Tap start, allow the camera, then point your phone at the artwork.</p>
+<p id="error" role="alert" hidden></p>
+<button id="go" class="btn primary" disabled>Start</button>
+<p class="credit">Uses XR Engine, © 2026 Niantic Spatial, Inc. <a href="../vendor/8thwall/LICENSE" target="_blank">Licence and warranty disclaimer</a></p>
+</main></div>
+<script type="module" src="app.js"></script>
+</body></html>

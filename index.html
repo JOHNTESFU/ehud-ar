@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EHUD AR test page</title>
+<link rel="stylesheet" href="shared/ar.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;600&display=swap">
+<style>
+main{max-width:1100px;margin:auto;padding:28px 20px 40px;display:grid;gap:22px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;justify-items:start;align-content:start}
+.card canvas{border-radius:8px;width:200px!important;height:200px!important}.card p,header p{margin:0;max-width:60ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}#target{width:100%;display:block}#warn{color:var(--bad-text)}
+</style></head><body><main>
+<header><h1>AR test page</h1><p class="muted">Scan a code with your phone, tap Start, then point the phone at the artwork below or at your print.</p><p id="warn" hidden>These codes will only work on a phone once this page is online at an https address.</p></header>
+<div class="cols">
+<section class="card"><h2>8th Wall</h2><canvas id="q8"></canvas><p class="muted">Follows the room as well as the picture.</p><div class="row"><button class="btn" data-dl="8thwall">Download QR code</button><a class="btn" href="8thwall/">Open</a></div></section>
+<section class="card"><h2>MindAR</h2><canvas id="qm"></canvas><p class="muted">Follows the picture only.</p><div class="row"><button class="btn" data-dl="mindar">Download QR code</button><a class="btn" href="mindar/">Open</a></div></section>
+</div>
+<img id="target" src="assets/art.png" alt="The EHUD artwork to scan" width="1088" height="768">
+</main>
+<script src="vendor/qrcode.js"></script>
+<script>
+const url = (p) => new URL(p + '/', location.href).href
+const opts = {margin: 4, errorCorrectionLevel: 'Q'}
+QRCode.toCanvas(document.getElementById('q8'), url('8thwall'), {...opts, width: 400})
+QRCode.toCanvas(document.getElementById('qm'), url('mindar'), {...opts, width: 400})
+document.getElementById('warn').hidden = location.protocol === 'https:'
+document.querySelectorAll('[data-dl]').forEach((b) => b.onclick = async () => {
+  const a = document.createElement('a')
+  a.href = await QRCode.toDataURL(url(b.dataset.dl), {...opts, width: 2000})
+  a.download = 'ehud-ar-' + b.dataset.dl + '-qr.png'
+  a.click()
+})
+</script></body></html>

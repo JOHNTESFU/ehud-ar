@@ -1,0 +1,23 @@
+{
+  "imagePath": "image-targets/art_luminance.png",
+  "metadata": null,
+  "name": "art",
+  "type": "PLANAR",
+  "properties": {
+    "left": 0,
+    "top": 32,
+    "width": 768,
+    "height": 1024,
+    "isRotated": true,
+    "originalWidth": 768,
+    "originalHeight": 1088
+  },
+  "resources": {
+    "originalImage": "art_original.png",
+    "croppedImage": "art_cropped.png",
+    "thumbnailImage": "art_thumbnail.png",
+    "luminanceImage": "art_luminance.png"
+  },
+  "created": 1797928394866,
+  "updated": 1797928394866
+}
