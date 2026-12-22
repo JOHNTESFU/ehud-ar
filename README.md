@@ -2,7 +2,8 @@
 
 Scan a QR code, point the phone at the artwork, and the artwork plays in place.
 
-- `index.html`: test page with a QR code for each version
+- `index.html`: the AR Page, a gallery of every mural
+- `murals/NAME/`: one page per mural with its picture and QR code
 - `8thwall/`: 8th Wall version (follows the room and the picture)
 - `wall/`: the Teamwork wall. Its video, photo and settings are in `works/wall/`
 - `mindar/`: MindAR version (follows the picture only)

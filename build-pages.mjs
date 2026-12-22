@@ -47,10 +47,75 @@ for (const name of fs.readdirSync('works').filter((n) => fs.existsSync(`works/${
   fs.writeFileSync(`${name}/index.html`, page('8thwall', {...xr, work: JSON.parse(fs.readFileSync(`works/${name}/work.json`)), folder: `works/${name}/`}))
 }
 fs.writeFileSync('mindar/index.html', page('mindar', {stage: '<div id="stage"></div>'}))
-const home = fs.readFileSync('index.html', 'utf8')
-fs.writeFileSync('index.html', home
-  .replace(/<link rel="stylesheet" href="[^"]*shared\/ar.css">/, `<link rel="stylesheet" href="${CDN}shared/ar.css">`)
-  
-  .replace(/src="[^"]*works\/wall\/art.jpg"/, `src="${CDN}works/wall/art.jpg"`)
-  .replace(/src="[^"]*assets\/art.png"/, `src="${CDN}assets/art.png"`)
-  .replace(/src="[^"]*vendor\/qrcode.js"/, `src="${CDN}vendor/qrcode.js"`))
+
+// The gallery (front page) and one page per mural with its QR code: /murals/NAME/
+const works = [
+  {...JSON.parse(fs.readFileSync('works/ehud.json')), slug: 'ehud', ar: '8thwall', folder: 'assets/', full: 'assets/art.png'},
+  ...fs.readdirSync('works').filter((n) => fs.existsSync(`works/${n}/work.json`)).map((n) => (
+    {...JSON.parse(fs.readFileSync(`works/${n}/work.json`)), slug: n, ar: n, folder: `works/${n}/`, full: `works/${n}/art.jpg`})),
+].sort((a, b) => b.order - a.order) // newest first
+const site = (title, up, style, body) => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${title}</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>${css}
+.wrap{max-width:1280px;margin:auto;padding:36px max(20px,env(safe-area-inset-right)) 56px max(20px,env(safe-area-inset-left))}
+.shot{display:block;width:100%;height:auto;background:var(--panel)}
+${style}</style>
+</head>
+<body><main class="wrap">
+${body}
+</main></body></html>
+`
+const img = (w, file, up, extra = '') => `<img class="shot" src="${CDN}${file}" onerror="this.onerror=null;this.src='${up}${file}'" alt="${w.alt}" width="${w.width}" height="${w.height}"${extra}>`
+
+fs.writeFileSync('index.html', site('EHUD AR Page', '', `
+header{display:grid;gap:12px;margin-bottom:32px}header p{margin:0;font-size:16px;max-width:52ch}
+.wall{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:32px 20px}
+.wall li{flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*520px);min-width:min(100%,280px)}
+.wall a{display:block;text-decoration:none}
+.wall .shot{border-radius:4px}
+.wall h2{margin-top:14px}.wall a:hover h2,.wall a:focus-visible h2{color:var(--bad-text)}
+.wall a:focus-visible{outline-offset:6px}`, `<header><h1>AR Page</h1><p class="muted">Choose a mural to see its QR code.</p></header>
+<ul class="wall">
+${works.map((w) => `<li style="--r:${(w.width / w.height).toFixed(3)}"><a href="murals/${w.slug}/">${img(w, w.folder + 'cover.webp', '')}<h2>${w.name}</h2></a></li>`).join('\n')}
+</ul>`))
+
+for (const w of works) {
+  const up = '../../'
+  fs.mkdirSync(`murals/${w.slug}`, {recursive: true})
+  fs.writeFileSync(`murals/${w.slug}/index.html`, site(`${w.name}, EHUD AR Page`, up, `
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--muted);font-weight:600}.back:hover{color:var(--fg)}
+h1{margin:6px 0 24px;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:start}
+aside{display:grid;gap:14px}aside canvas{width:100%!important;height:auto!important;border-radius:8px;display:block}
+aside ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+@media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}aside{max-width:360px}}
+@media (pointer:coarse){#open{order:-1;background:var(--accent);border-color:var(--accent)}#save{background:var(--panel-2);border-color:var(--line-2)}}`, `<a class="back" href="${up}">All murals</a>
+<h1>${w.name}</h1>
+<div class="cols">
+${img(w, w.full, up)}
+<aside>
+<canvas id="qr" role="img" aria-label="QR code that opens ${w.name} in AR"></canvas>
+<button id="save" class="btn primary">Download QR code</button>
+<a id="open" class="btn" href="${up}${w.ar}/">Open in AR</a>
+<ol class="muted"><li>Scan the code with your phone.</li><li>Tap Start and allow the camera.</li><li>Point the phone at the mural, or at the picture on this page.</li></ol>
+</aside>
+</div>
+<script src="${CDN}vendor/qrcode.js" onerror="var s=document.createElement('script');s.src='${up}vendor/qrcode.js';s.onload=drawQR;document.head.appendChild(s)" onload="drawQR()" async></script>
+<script>
+function drawQR() {
+  var link = document.getElementById('open').href, look = {margin: 4, errorCorrectionLevel: 'Q'}
+  QRCode.toCanvas(document.getElementById('qr'), link, Object.assign({width: 520}, look))
+  document.getElementById('save').onclick = async function () {
+    var a = document.createElement('a')
+    a.href = await QRCode.toDataURL(link, Object.assign({width: 2000}, look))
+    a.download = '${w.slug}-ar-qr.png'
+    a.click()
+  }
+}
+</script>`))
+}
