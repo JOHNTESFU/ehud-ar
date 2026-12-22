@@ -2,6 +2,9 @@
 import * as THREE from 'three'
 // Wherever this script was served from (CDN or GitHub Pages), the other files sit beside it.
 export const BASE = new URL('../', document.currentScript.src).href
+// A page can name another artwork (see works/). Without one, this is the original EHUD piece.
+export const WORK = window.WORK || {}
+const FILES = WORK.folder || 'assets/', HINT = WORK.hint || 'Point your camera at the artwork'
 const $ = (id) => document.getElementById(id)
 const FADE_IN = 0.5, FADE_OUT = 0.8 // seconds; the real print shows through between loops
 
@@ -20,7 +23,7 @@ export function loadVideo() {
   if (requested) return
   requested = true
   video.preload = 'auto'
-  const file = lite ? 'assets/art-lite.mp4' : 'assets/art.mp4'
+  const file = FILES + (lite ? 'art-lite.mp4' : 'art.mp4')
   video.addEventListener('error', () => { video.src = '../' + file; if (visible) play() }, {once: true}) // backup copy
   video.src = BASE + file
   if (visible) play()
@@ -35,7 +38,44 @@ function play() {
 const texture = new THREE.VideoTexture(video)
 texture.colorSpace = THREE.SRGBColorSpace
 const material = new THREE.MeshBasicMaterial({map: texture, transparent: true, opacity: 0, toneMapped: false})
+if (WORK.feather) { // soft edges, so the picture melts into the real wall
+  const n = 256, data = new Uint8Array(n * n * 4), r = WORK.width / WORK.height
+  const soft = (d) => { const t = Math.max(0, Math.min(1, d / WORK.feather)); return t * t * (3 - 2 * t) }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const u = x / (n - 1), v = y / (n - 1), a = 255 * soft(Math.min(u, 1 - u)) * soft(Math.min(v, 1 - v) / r)
+    data.fill(a, (y * n + x) * 4, (y * n + x) * 4 + 4)
+  }
+  material.alphaMap = new THREE.DataTexture(data, n, n)
+  material.alphaMap.magFilter = material.alphaMap.minFilter = THREE.LinearFilter
+  material.alphaMap.needsUpdate = true
+}
 export const makePlane = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
+
+// Match the room's light: compare the wall seen by the camera with the wall in the artwork, and tint the video.
+const probe = document.createElement('canvas').getContext('2d', {willReadFrequently: true})
+const spot = new THREE.Vector3(), tint = [1, 1, 1]
+let nextLook = 0
+export function matchLight(plane, camera, feed, screen) {
+  const now = performance.now()
+  if (!WORK.wall || !feed || !feed.videoWidth) return
+  if (now > nextLook) {
+    nextLook = now + 400
+    const w = 96, h = Math.round(w * feed.videoHeight / feed.videoWidth), k = Math.max(screen.width / w, screen.height / h)
+    probe.canvas.width = w; probe.canvas.height = h
+    probe.drawImage(feed, 0, 0, w, h)
+    const px = probe.getImageData(0, 0, w, h).data, seen = [[], [], []]
+    plane.updateMatrixWorld()
+    for (const [u, v, ...rgb] of WORK.wall) {
+      spot.set(u - 0.5, 0.5 - v, 0).applyMatrix4(plane.matrixWorld).project(camera)
+      if (Math.abs(spot.x) > 0.98 || Math.abs(spot.y) > 0.98 || spot.z > 1) continue
+      const x = Math.floor(w / 2 + spot.x * screen.width / 2 / k), y = Math.floor(h / 2 - spot.y * screen.height / 2 / k), i = (y * w + x) * 4
+      if (x >= 0 && y >= 0 && x < w && y < h) rgb.forEach((c, n) => seen[n].push((px[i + n] + 1) / (c + 1)))
+    }
+    if (seen[0].length > 2) seen.forEach((a, n) => { a.sort((p, q) => p - q); tint[n] = Math.min(1.5, Math.max(0.35, a[a.length >> 1])) ** 2.2 })
+  }
+  const c = material.color
+  c.setRGB(c.r + (tint[0] - c.r) * 0.08, c.g + (tint[1] - c.g) * 0.08, c.b + (tint[2] - c.b) * 0.08, THREE.LinearSRGBColorSpace)
+}
 
 let visible = false
 let lostAt = 0
@@ -52,7 +92,7 @@ export function lost() {
   visible = false
   lostAt = performance.now()
   video.pause()
-  $('hint').textContent = 'Point your camera at the artwork'
+  $('hint').textContent = HINT
   $('hint').hidden = false
 }
 export function tick() {

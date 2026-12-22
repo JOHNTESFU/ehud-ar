@@ -1,10 +1,12 @@
 import * as THREE from 'three'
 import targetData from './image-targets/art.json'
-import {makePlane, onStart, ready, found, lost, tick, fail, CAMERA_HELP, loadVideo, lite, BASE} from '../shared/experience.js'
+import {makePlane, onStart, ready, found, lost, tick, fail, matchLight, CAMERA_HELP, loadVideo, lite, BASE, WORK} from '../shared/experience.js'
 window.THREE = THREE
 
 const engine = window.XR8 ? Promise.resolve() : new Promise((r) => window.addEventListener('xrloaded', r, {once: true}))
-const target = {...targetData, imagePath: BASE + '8thwall/' + targetData.imagePath}
+const target = WORK.props
+  ? {...targetData, properties: WORK.props, resources: {}, imagePath: BASE + WORK.folder + 'target.jpg'}
+  : {...targetData, imagePath: BASE + '8thwall/' + targetData.imagePath}
 const slam = engine.then(() => XR8.loadChunk('slam'))
 slam.then(loadVideo, loadVideo)
 const canvas = document.getElementById('camerafeed')
@@ -12,6 +14,7 @@ const canvas = document.getElementById('camerafeed')
 const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))
 const room = phone && !new URLSearchParams(location.search).has('imageonly') // add ?imageonly to the link to turn room tracking off
 
+let feed
 const sceneModule = (props) => {
   const plane = makePlane()
   const box = new THREE.Box3(), frustum = new THREE.Frustum(), m = new THREE.Matrix4()
@@ -42,6 +45,7 @@ const sceneModule = (props) => {
       last = now
       tick(); pace(dt)
       if (!placed) return
+      if (tracking) matchLight(plane, XR8.Threejs.xrScene().camera, feed, canvas)
       if (room) { // the print is fixed in the room, so smoothing removes shake without adding lag
         const k = 1 - Math.exp(-13 * dt) // same settling time at any frame rate
         plane.position.lerp(goal.p, k); plane.quaternion.slerp(goal.q, k); plane.scale.lerp(goal.s, k)
@@ -51,7 +55,7 @@ const sceneModule = (props) => {
         if (outOfView > 1) { placed = plane.visible = false; outOfView = 0; lost() }
       }
     },
-    onCameraStatusChange: ({status}) => { if (status === 'failed') fail(CAMERA_HELP) },
+    onCameraStatusChange: ({status, video}) => { if (video) feed = video; if (status === 'failed') fail(CAMERA_HELP) },
     listeners: [
       {event: 'reality.imagefound', process: (e) => { place(e); found() }},
       {event: 'reality.imageupdated', process: place},

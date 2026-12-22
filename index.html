@@ -7,19 +7,22 @@ main{max-width:1100px;margin:auto;padding:28px 20px 40px;display:grid;gap:22px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;justify-items:start;align-content:start}
 .card canvas{border-radius:8px;width:200px!important;height:200px!important}.card p,header p{margin:0;max-width:60ch}
-.row{display:flex;gap:8px;flex-wrap:wrap}#target{width:100%;display:block}#warn{color:var(--bad-text)}
+.row{display:flex;gap:8px;flex-wrap:wrap}#target{width:100%;height:auto;display:block}#warn{color:var(--bad-text)}
 </style></head><body><main>
-<header><h1>AR test page</h1><p class="muted">Scan a code with your phone, tap Start, then point the phone at the artwork below or at your print.</p><p id="warn" hidden>These codes will only work on a phone once this page is online at an https address.</p></header>
+<header><h1>AR test page</h1><p class="muted">Scan a code with your phone, tap Start, then point the phone at the matching picture below or at the real thing.</p><p id="warn" hidden>These codes will only work on a phone once this page is online at an https address.</p></header>
 <div class="cols">
-<section class="card"><h2>8th Wall</h2><canvas id="q8"></canvas><p class="muted">Follows the room as well as the picture.</p><div class="row"><button class="btn" data-dl="8thwall">Download QR code</button><a class="btn" href="8thwall/">Open</a></div></section>
-<section class="card"><h2>MindAR</h2><canvas id="qm"></canvas><p class="muted">Follows the picture only.</p><div class="row"><button class="btn" data-dl="mindar">Download QR code</button><a class="btn" href="mindar/">Open</a></div></section>
+<section class="card"><h2>Teamwork wall</h2><canvas id="qw"></canvas><p class="muted">8th Wall. Scan at the real wall, or test on the photo at the bottom of this page.</p><div class="row"><button class="btn" data-dl="wall">Download QR code</button><a class="btn" href="wall/">Open</a></div></section>
+<section class="card"><h2>EHUD artwork</h2><canvas id="q8"></canvas><p class="muted">8th Wall. Follows the room as well as the picture.</p><div class="row"><button class="btn" data-dl="8thwall">Download QR code</button><a class="btn" href="8thwall/">Open</a></div></section>
+<section class="card"><h2>EHUD artwork, MindAR</h2><canvas id="qm"></canvas><p class="muted">Follows the picture only.</p><div class="row"><button class="btn" data-dl="mindar">Download QR code</button><a class="btn" href="mindar/">Open</a></div></section>
 </div>
 <img id="target" src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@afd23cad5f0587d2a3b441650ac3ab2eab877477/assets/art.png" alt="The EHUD artwork to scan" width="1088" height="768">
+<img src="works/wall/art.jpg" alt="The Teamwork word wall to scan" width="1344" height="800" style="width:100%;height:auto;display:block">
 </main>
 <script src="https://cdn.jsdelivr.net/gh/JOHNTESFU/ehud-ar@afd23cad5f0587d2a3b441650ac3ab2eab877477/vendor/qrcode.js"></script>
 <script>
 const url = (p) => new URL(p + '/', location.href).href
 const opts = {margin: 4, errorCorrectionLevel: 'Q'}
+QRCode.toCanvas(document.getElementById('qw'), url('wall'), {...opts, width: 400})
 QRCode.toCanvas(document.getElementById('q8'), url('8thwall'), {...opts, width: 400})
 QRCode.toCanvas(document.getElementById('qm'), url('mindar'), {...opts, width: 400})
 document.getElementById('warn').hidden = location.protocol === 'https:'
