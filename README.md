@@ -24,7 +24,8 @@ Use your original high-resolution artwork with exactly the same crop as `assets/
 Use matte paper or anti-reflective glass, and put the QR code beside the frame.
 
 ## Changing the animation
-Replace `assets/art.mp4`. Its first frame must match the print. A different artwork also needs
+Replace `assets/art.mp4` (about 2 MB) and `assets/art-lite.mp4` (about 1 MB, used on modest phones and slow
+connections). The first frame must match the print. Add `?lite` or `?full` to the link to force one version. A different artwork also needs
 new target files: `mindar/art.mind` and `8thwall/image-targets/`.
 
 ## Licences

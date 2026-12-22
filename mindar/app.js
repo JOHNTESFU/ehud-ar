@@ -1,5 +1,5 @@
 import {MindARThree} from '../vendor/mindar/mindar-image-three.prod.js'
-import {makePlane, onStart, ready, found, lost, tick} from '../shared/experience.js'
+import {makePlane, onStart, ready, found, lost, tick, loadVideo} from '../shared/experience.js'
 
 const ART_RATIO = 768 / 1088 // height / width
 let ar
@@ -20,6 +20,7 @@ onStart(async () => {
     window.__ar = {ar, plane}
   }
   await ar.start()
+  loadVideo()
   ar.renderer.setAnimationLoop(() => { tick(); ar.renderer.render(ar.scene, ar.camera) })
   ready()
 })

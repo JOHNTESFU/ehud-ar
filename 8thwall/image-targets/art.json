@@ -1,5 +1,5 @@
 {
-  "imagePath": "image-targets/art_luminance.png",
+  "imagePath": "image-targets/art_luminance.jpg",
   "metadata": null,
   "name": "art",
   "type": "PLANAR",
@@ -16,7 +16,7 @@
     "originalImage": "art_original.png",
     "croppedImage": "art_cropped.png",
     "thumbnailImage": "art_thumbnail.png",
-    "luminanceImage": "art_luminance.png"
+    "luminanceImage": "art_luminance.jpg"
   },
   "created": 1797928394866,
   "updated": 1797928394866

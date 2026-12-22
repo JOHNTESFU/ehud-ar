@@ -1,9 +1,11 @@
 import * as THREE from 'three'
-import {makePlane, onStart, ready, found, lost, tick, fail, CAMERA_HELP} from '../shared/experience.js'
+import {makePlane, onStart, ready, found, lost, tick, fail, CAMERA_HELP, loadVideo, lite} from '../shared/experience.js'
 window.THREE = THREE
 
 const engine = window.XR8 ? Promise.resolve() : new Promise((r) => window.addEventListener('xrloaded', r, {once: true}))
 const target = fetch('image-targets/art.json').then((r) => r.json())
+const slam = engine.then(() => XR8.loadChunk('slam'))
+slam.then(loadVideo, loadVideo)
 const canvas = document.getElementById('camerafeed')
 // Room tracking needs a phone's motion sensors. A webcam falls back to image-only tracking.
 const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))
@@ -13,7 +15,7 @@ const sceneModule = (props) => {
   const plane = makePlane()
   const box = new THREE.Box3(), frustum = new THREE.Frustum(), m = new THREE.Matrix4()
   const goal = {p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3()}
-  let placed = false, tracking = false, outOfView = 0
+  let placed = false, tracking = false, outOfView = 0, last = 0
   plane.visible = false
   // The target is the middle 4:3 of the artwork, so scale back up to the full picture.
   const place = ({detail: d}) => {
@@ -35,14 +37,17 @@ const sceneModule = (props) => {
       ready()
     },
     onUpdate: () => {
-      tick()
+      const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000)
+      last = now
+      tick(); pace(dt)
       if (!placed) return
       if (room) { // the print is fixed in the room, so smoothing removes shake without adding lag
-        plane.position.lerp(goal.p, 0.2); plane.quaternion.slerp(goal.q, 0.2); plane.scale.lerp(goal.s, 0.2)
+        const k = 1 - Math.exp(-13 * dt) // same settling time at any frame rate
+        plane.position.lerp(goal.p, k); plane.quaternion.slerp(goal.q, k); plane.scale.lerp(goal.s, k)
         const {camera} = XR8.Threejs.xrScene()
         frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-        outOfView = tracking || frustum.intersectsBox(box.setFromObject(plane)) ? 0 : outOfView + 1
-        if (outOfView > 45) { placed = plane.visible = false; outOfView = 0; lost() }
+        outOfView = tracking || frustum.intersectsBox(box.setFromObject(plane)) ? 0 : outOfView + dt
+        if (outOfView > 1) { placed = plane.visible = false; outOfView = 0; lost() }
       }
     },
     onCameraStatusChange: ({status}) => { if (status === 'failed') fail(CAMERA_HELP) },
@@ -54,15 +59,24 @@ const sceneModule = (props) => {
     ],
   }
 }
-const fit = () => { const r = Math.min(devicePixelRatio, 2); canvas.width = innerWidth * r; canvas.height = innerHeight * r }
+// Draw resolution: starts sharp, then steps down if the phone cannot keep up.
+const STEPS = [2, 1.5, 1.25, 1]
+let step = lite ? 1 : 0, frames = 0, elapsed = 0, warm = 0
+function pace(dt) {
+  if ((warm += dt) < 2 || document.hidden) return // ignore start-up
+  frames++; elapsed += dt
+  if (elapsed < 2.5) return
+  if (frames / elapsed < 24 && step < STEPS.length - 1) { step++; warm = 0; fit() }
+  frames = elapsed = 0
+}
+const fit = () => { const r = Math.min(devicePixelRatio, STEPS[step]); canvas.width = innerWidth * r; canvas.height = innerHeight * r }
 addEventListener('resize', () => setTimeout(fit, 100))
 
 let added = false
 onStart(async () => {
-  await engine
   const data = await target
+  await slam
   if (added) XR8.stop()
-  await XR8.loadChunk('slam')
   XR8.XrController.configure({imageTargetData: [data], disableWorldTracking: !room, enableLighting: false})
   fit()
   if (!added) XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), sceneModule(data)])

@@ -1,3 +1,6 @@
+@font-face{font-family:"Big Shoulders Display";font-weight:900;font-display:swap;src:url(fonts/shoulders-900.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(fonts/hanken-400.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(fonts/hanken-600.woff2) format("woff2")}
 :root{--bg:#0A0A0B;--panel:#141416;--panel-2:#1B1B1E;--line:#26262A;--line-2:#36363C;--fg:#EFEFF1;--muted:#8E8E97;--accent:#E0352B;--bad-text:#FF7A70;
 --font-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--font-body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}

@@ -7,18 +7,21 @@
 <!-- This product includes the XR Engine software developed by Niantic Spatial, Inc.
 Copyright © 2026 Niantic Spatial, Inc. All rights reserved.
 License (including disclaimer of warranties): https://github.com/8thwall/engine/blob/main/LICENSE -->
-<script src="../vendor/8thwall/xr.js" async data-preload-chunks="slam"></script>
+<script src="../vendor/8thwall/xr.js" async fetchpriority="high" data-preload-chunks="slam"></script>
 <link rel="stylesheet" href="../shared/ar.css">
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Hanken+Grotesk:wght@400;600&display=swap">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/renderers/CSS3DRenderer.js":"../vendor/three/CSS3DRenderer.js"}}</script>
+<link rel="modulepreload" href="../vendor/8thwall/xr-slam.js" fetchpriority="high">
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="../shared/experience.js">
+<link rel="modulepreload" href="../vendor/three/three.module.min.js">
 </head>
 <body><div class="ar">
 <canvas id="camerafeed"></canvas>
-<video id="art" src="../assets/art.mp4" preload="auto" playsinline webkit-playsinline hidden></video>
+<video id="art" preload="none" playsinline webkit-playsinline hidden></video>
 <div id="hint" role="status" hidden>Point your camera at the artwork</div>
 <button id="sound" class="btn" hidden></button>
 <main id="start">
-<img src="../assets/art.jpg" alt="The EHUD artwork: a woman in a VR headset and headphones" width="1088" height="768">
+<img src="../assets/start.webp" alt="The EHUD artwork: a woman in a VR headset and headphones" width="1088" height="768">
 <h1>Bring it to life</h1>
 <p>Tap start, allow the camera, then point your phone at the artwork.</p>
 <p id="error" role="alert" hidden></p>
