@@ -23,7 +23,7 @@ Do not rename the repository or your account after printing: the QR code would s
 Try the same link with `?imageonly` on the end: `.../8thwall/?imageonly`. This turns room tracking off.
 
 ## Printing
-Use your original high-resolution artwork with exactly the same crop as `assets/art.png`.
+Use your original high-resolution artwork with exactly the same crop as `assets/art.png` (smooth original) or `assets/art.jpg` (painted-wall look). Both are recognised.
 Use matte paper or anti-reflective glass, and put the QR code beside the frame.
 
 ## How it loads fast

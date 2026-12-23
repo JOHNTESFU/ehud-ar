@@ -50,7 +50,7 @@ fs.writeFileSync('mindar/index.html', page('mindar', {stage: '<div id="stage"></
 
 // The gallery (front page) and one page per mural with its QR code: /murals/NAME/
 const works = [
-  {...JSON.parse(fs.readFileSync('works/ehud.json')), slug: 'ehud', ar: '8thwall', folder: 'assets/', full: 'assets/art.png'},
+  {...JSON.parse(fs.readFileSync('works/ehud.json')), slug: 'ehud', ar: '8thwall', folder: 'assets/', full: 'assets/art.jpg'},
   ...fs.readdirSync('works').filter((n) => fs.existsSync(`works/${n}/work.json`)).map((n) => (
     {...JSON.parse(fs.readFileSync(`works/${n}/work.json`)), slug: n, ar: n, folder: `works/${n}/`, full: `works/${n}/art.jpg`})),
 ].sort((a, b) => b.order - a.order) // newest first
