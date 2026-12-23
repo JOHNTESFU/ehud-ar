@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import targetData from './image-targets/art.json'
 import {makePlane, onStart, ready, found, lost, tick, fail, matchLight, CAMERA_HELP, loadVideo, lite, BASE, WORK} from '../shared/experience.js'
+import {Steady} from '../shared/steady.js'
 window.THREE = THREE
 
 const engine = window.XR8 ? Promise.resolve() : new Promise((r) => window.addEventListener('xrloaded', r, {once: true}))
-const target = WORK.props
-  ? {...targetData, properties: WORK.props, resources: {}, imagePath: BASE + WORK.folder + 'target.jpg'}
-  : {...targetData, imagePath: BASE + '8thwall/' + targetData.imagePath}
+// Each mural is recognised by one or more parts of its picture. Weight = how far to trust each part.
+const parts = WORK.targets || [{props: WORK.props || targetData.properties, image: WORK.props ? 'target.jpg' : null}]
+const targets = parts.map((t, i) => ({...targetData, name: 'part' + i, properties: t.props, resources: {},
+  imagePath: BASE + (t.image ? WORK.folder + t.image : '8thwall/' + targetData.imagePath)}))
 const slam = engine.then(() => XR8.loadChunk('slam'))
 slam.then(loadVideo, loadVideo)
 const canvas = document.getElementById('camerafeed')
@@ -15,30 +17,23 @@ const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigato
 const room = phone && !new URLSearchParams(location.search).has('imageonly') // add ?imageonly to the link to turn room tracking off
 
 let feed
-const sceneModule = (props) => {
+const sceneModule = () => {
   const plane = makePlane()
-  const box = new THREE.Box3(), frustum = new THREE.Frustum(), m = new THREE.Matrix4()
-  const goal = {p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3()}, shift = new THREE.Vector3()
-  let placed = false, tracking = false, outOfView = 0, last = 0
+  const box = new THREE.Box3(), frustum = new THREE.Frustum(), m = new THREE.Matrix4(), shift = new THREE.Vector3()
+  const g0 = parts[0].props, ratio = g0.isRotated ? g0.originalWidth / g0.originalHeight : g0.originalHeight / g0.originalWidth
+  const steady = new Steady(ratio), active = new Set()
+  let seen = [], placed = false, outOfView = 0, last = 0, lastSeen = 0
   plane.visible = false
-  // The target is the middle 4:3 of the artwork, so scale back up to the full picture.
+  // Turn "this part is here" into "the whole mural is here". Wide parts are stored turned 90 degrees clockwise.
   const place = ({detail: d}) => {
-    if (d.name !== props.name) return
-    const g = props.properties, long = Math.max(d.scaledWidth, d.scaledHeight) * d.scale, short = Math.min(d.scaledWidth, d.scaledHeight) * d.scale
-    goal.p.copy(d.position); goal.q.copy(d.rotation)
-    // The target may be an off-centre part of the artwork, so shift from its middle to the artwork's middle.
-    // Wide artworks are stored turned 90 degrees clockwise.
-    const cx = (g.left + g.width / 2) / g.originalWidth - 0.5, cy = (g.top + g.height / 2) / g.originalHeight - 0.5
-    if (g.isRotated) {
-      goal.s.set(long * g.originalHeight / g.height, short * g.originalWidth / g.width, 1)
-      shift.set(-cy * goal.s.x, -cx * goal.s.y, 0)
-    } else {
-      goal.s.set(short * g.originalWidth / g.width, long * g.originalHeight / g.height, 1)
-      shift.set(-cx * goal.s.x, cy * goal.s.y, 0)
-    }
-    goal.p.add(shift.applyQuaternion(goal.q))
-    if (!placed || !room) { plane.position.copy(goal.p); plane.quaternion.copy(goal.q); plane.scale.copy(goal.s) }
-    placed = tracking = plane.visible = true
+    const part = parts[+d.name.slice(4)]
+    if (!part) return
+    const g = part.props, unit = Math.min(d.scaledWidth, d.scaledHeight) * d.scale / Math.min(g.width, g.height)
+    const cx = g.left + g.width / 2 - g.originalWidth / 2, cy = g.top + g.height / 2 - g.originalHeight / 2
+    const q = new THREE.Quaternion().copy(d.rotation)
+    shift.set(g.isRotated ? -cy : -cx, g.isRotated ? -cx : cy, 0).multiplyScalar(unit).applyQuaternion(q)
+    active.add(d.name)
+    seen.push({p: new THREE.Vector3().copy(d.position).add(shift), q, w: unit * (g.isRotated ? g.originalHeight : g.originalWidth), weight: part.weight})
   }
   return {
     name: 'art',
@@ -54,23 +49,28 @@ const sceneModule = (props) => {
       const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000)
       last = now
       tick(); pace(dt)
-      if (!placed) return
-      if (tracking) matchLight(plane, XR8.Threejs.xrScene().camera, feed, canvas)
-      if (room) { // the print is fixed in the room, so smoothing removes shake without adding lag
-        const k = 1 - Math.exp(-13 * dt) // same settling time at any frame rate
-        plane.position.lerp(goal.p, k); plane.quaternion.slerp(goal.q, k); plane.scale.lerp(goal.s, k)
-        const {camera} = XR8.Threejs.xrScene()
-        frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
-        outOfView = tracking || frustum.intersectsBox(box.setFromObject(plane)) ? 0 : outOfView + dt
-        if (outOfView > 1) { placed = plane.visible = false; outOfView = 0; lost() }
+      const {camera} = XR8.Threejs.xrScene()
+      if (seen.length) {
+        camera.updateMatrixWorld()
+        const at = steady.update(seen, camera.matrixWorld, Math.min(0.4, (now - lastSeen) / 1000), room)
+        lastSeen = now; seen = []
+        plane.position.copy(at.p); plane.quaternion.copy(at.q); plane.scale.set(at.w, at.w * ratio, 1)
+        if (!placed) { placed = plane.visible = true; found() }
       }
+      if (!placed) return
+      if (active.size) matchLight(plane, camera, feed, canvas)
+      if (room) {
+        frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+        outOfView = active.size || frustum.intersectsBox(box.setFromObject(plane)) ? 0 : outOfView + dt
+      }
+      // With room tracking the picture stays put until you look away; without it, it hides when recognition stops.
+      if (room ? outOfView > 1 : !active.size) { placed = plane.visible = false; outOfView = 0; steady.reset(); lost() }
     },
     onCameraStatusChange: ({status, video}) => { if (video) feed = video; if (status === 'failed') fail(CAMERA_HELP) },
     listeners: [
-      {event: 'reality.imagefound', process: (e) => { place(e); found() }},
+      {event: 'reality.imagefound', process: place},
       {event: 'reality.imageupdated', process: place},
-      // With room tracking the picture stays put; without it, it hides.
-      {event: 'reality.imagelost', process: () => { tracking = false; if (!room) { placed = plane.visible = false; lost() } }},
+      {event: 'reality.imagelost', process: ({detail: d}) => active.delete(d.name)},
     ],
   }
 }
@@ -89,12 +89,11 @@ addEventListener('resize', () => setTimeout(fit, 100))
 
 let added = false
 onStart(async () => {
-  const data = target
   await slam
   if (added) XR8.stop()
-  XR8.XrController.configure({imageTargetData: [data], disableWorldTracking: !room, enableLighting: false})
+  XR8.XrController.configure({imageTargetData: targets, disableWorldTracking: !room, enableLighting: false})
   fit()
-  if (!added) XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), sceneModule(data)])
+  if (!added) XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), sceneModule()])
   added = true
   XR8.run({canvas, allowedDevices: XR8.XrConfig.device().ANY})
 })

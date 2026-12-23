@@ -139,5 +139,17 @@ export function onStart(run) {
   $('go').disabled = false
   $('go').textContent = 'Start'
 }
-export function ready() { $('start').hidden = true; if (!visible) $('hint').hidden = false }
+// If nothing is recognised for a while, say what helps.
+const TIPS = ['Move closer until it nearly fills the screen', 'Hold steady, and add light if the room is dark', HINT]
+let waiting = 0, tip = 0
+export function ready() {
+  $('start').hidden = true
+  if (!visible) $('hint').hidden = false
+  clearInterval(waiting)
+  let quiet = 0
+  waiting = setInterval(() => {
+    quiet = visible || document.hidden ? 0 : quiet + 1
+    if (quiet && quiet % 7 === 0) $('hint').textContent = TIPS[tip++ % TIPS.length]
+  }, 1000)
+}
 document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); else if (visible) play() })

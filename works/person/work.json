@@ -15,5 +15,59 @@
     "isRotated": false,
     "originalWidth": 768,
     "originalHeight": 1344
-  }
+  },
+  "targets": [
+    {
+      "image": "target.jpg",
+      "weight": 2,
+      "props": {
+        "left": 110,
+        "top": 40,
+        "width": 585,
+        "height": 780,
+        "isRotated": false,
+        "originalWidth": 768,
+        "originalHeight": 1344
+      }
+    },
+    {
+      "image": "target-2.jpg",
+      "weight": 1,
+      "props": {
+        "left": 292,
+        "top": 236,
+        "width": 476,
+        "height": 635,
+        "isRotated": false,
+        "originalWidth": 768,
+        "originalHeight": 1344
+      }
+    },
+    {
+      "image": "target-3.jpg",
+      "weight": 1,
+      "props": {
+        "left": 307,
+        "top": 374,
+        "width": 307,
+        "height": 410,
+        "isRotated": false,
+        "originalWidth": 768,
+        "originalHeight": 1344
+      }
+    },
+    {
+      "image": "target-4.jpg",
+      "weight": 0.5,
+      "props": {
+        "left": 658,
+        "top": 146,
+        "width": 357,
+        "height": 476,
+        "isRotated": true,
+        "originalWidth": 1344,
+        "originalHeight": 768
+      }
+    }
+  ]
 }

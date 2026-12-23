@@ -40,6 +40,10 @@ Because the commit is fixed, **changing a file is not enough**: follow the steps
 
 Add `?lite` or `?full` to the link to force one version of the video.
 
+## Tracking
+`shared/steady.js` combines the readings and removes shake. A mural can be recognised by up to four parts at once:
+list them as `targets` in its `work.json` (see `works/person/work.json`). Use this for flat designs with little detail.
+
 ## Licences
 MindAR and three.js: MIT. 8th Wall XR Engine: (c) 2026 Niantic Spatial, Inc., limited-use licence in
 `vendor/8thwall/LICENSE`. Keep the credit on the start screen. The licence does not allow use in a paid product
