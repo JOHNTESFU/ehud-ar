@@ -18,7 +18,7 @@ let feed
 const sceneModule = (props) => {
   const plane = makePlane()
   const box = new THREE.Box3(), frustum = new THREE.Frustum(), m = new THREE.Matrix4()
-  const goal = {p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3()}
+  const goal = {p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3()}, shift = new THREE.Vector3()
   let placed = false, tracking = false, outOfView = 0, last = 0
   plane.visible = false
   // The target is the middle 4:3 of the artwork, so scale back up to the full picture.
@@ -26,7 +26,17 @@ const sceneModule = (props) => {
     if (d.name !== props.name) return
     const g = props.properties, long = Math.max(d.scaledWidth, d.scaledHeight) * d.scale, short = Math.min(d.scaledWidth, d.scaledHeight) * d.scale
     goal.p.copy(d.position); goal.q.copy(d.rotation)
-    goal.s.set(long * g.originalHeight / g.height, short * g.originalWidth / g.width, 1)
+    // The target may be an off-centre part of the artwork, so shift from its middle to the artwork's middle.
+    // Wide artworks are stored turned 90 degrees clockwise.
+    const cx = (g.left + g.width / 2) / g.originalWidth - 0.5, cy = (g.top + g.height / 2) / g.originalHeight - 0.5
+    if (g.isRotated) {
+      goal.s.set(long * g.originalHeight / g.height, short * g.originalWidth / g.width, 1)
+      shift.set(-cy * goal.s.x, -cx * goal.s.y, 0)
+    } else {
+      goal.s.set(short * g.originalWidth / g.width, long * g.originalHeight / g.height, 1)
+      shift.set(-cx * goal.s.x, cy * goal.s.y, 0)
+    }
+    goal.p.add(shift.applyQuaternion(goal.q))
     if (!placed || !room) { plane.position.copy(goal.p); plane.quaternion.copy(goal.q); plane.scale.copy(goal.s) }
     placed = tracking = plane.visible = true
   }

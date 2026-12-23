@@ -1,0 +1,19 @@
+{
+  "name": "Person on the wall",
+  "order": 3,
+  "title": "Face to face",
+  "steps": "Tap start, allow the camera, then point your phone at the person on the wall.",
+  "hint": "Point your camera at the person on the wall",
+  "alt": "A dark silhouette with headphones, visor and neck rings on a red background",
+  "width": 768,
+  "height": 1344,
+  "props": {
+    "left": 110,
+    "top": 40,
+    "width": 585,
+    "height": 780,
+    "isRotated": false,
+    "originalWidth": 768,
+    "originalHeight": 1344
+  }
+}

@@ -75,7 +75,7 @@ const img = (w, file, up, extra = '') => `<img class="shot" src="${CDN}${file}" 
 fs.writeFileSync('index.html', site('EHUD AR Page', '', `
 header{display:grid;gap:12px;margin-bottom:32px}header p{margin:0;font-size:16px;max-width:52ch}
 .wall{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:32px 20px}
-.wall li{flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*520px);min-width:min(100%,280px)}
+.wall li{flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*520px)}
 .wall a{display:block;text-decoration:none}
 .wall .shot{border-radius:4px}
 .wall h2{margin-top:14px}.wall a:hover h2,.wall a:focus-visible h2{color:var(--bad-text)}
@@ -90,7 +90,8 @@ for (const w of works) {
   fs.writeFileSync(`murals/${w.slug}/index.html`, site(`${w.name}, EHUD AR Page`, up, `
 .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--muted);font-weight:600}.back:hover{color:var(--fg)}
 h1{margin:6px 0 24px;overflow-wrap:anywhere}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:start}
+.cols{display:grid;grid-template-columns:${w.width > w.height ? 'minmax(0,1fr)' : 'auto'} 260px;gap:32px;align-items:start;justify-content:start}
+.cols>.shot{width:auto;max-width:100%;max-height:84vh}
 aside{display:grid;gap:14px}aside canvas{width:100%!important;height:auto!important;border-radius:8px;display:block}
 aside ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
 @media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}aside{max-width:360px}}
