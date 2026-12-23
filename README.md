@@ -5,6 +5,7 @@ Scan a QR code, point the phone at the artwork, and the artwork plays in place.
 - `index.html`: the AR Page, a gallery of every mural
 - `murals/NAME/`: one page per mural with its picture and QR code
 - `8thwall/`: 8th Wall version (follows the room and the picture)
+- `person/`: Person on the wall. Its files are in `works/person/`
 - `wall/`: the Teamwork wall. Its video, photo and settings are in `works/wall/`
 - `mindar/`: MindAR version (follows the picture only)
 - `assets/art.mp4`: the animation. `assets/art.png`: the image that is recognised
