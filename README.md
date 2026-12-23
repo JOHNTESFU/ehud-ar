@@ -31,7 +31,7 @@ jsDelivr CDN, which mirrors this public repository at a fixed commit. If the CDN
 Because the commit is fixed, **changing a file is not enough**: follow the steps below.
 
 ## Changing the animation or code
-1. Replace `assets/art.mp4` (about 2 MB) and `assets/art-lite.mp4` (about 1 MB, used on modest phones and slow
+1. Replace `assets/art.mp4` (about 4 MB) and `assets/art-lite.mp4` (about 2 MB, used on modest phones and slow
    connections). The first frame must match the print. A different artwork also needs new target files:
    `mindar/art.mind` and `8thwall/image-targets/`.
 2. Run `./build.sh`, then commit and push.
