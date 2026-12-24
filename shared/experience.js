@@ -31,6 +31,9 @@ function pickVideo() {
   try { localStorage.setItem(key, pick) } catch {}
   return pick
 }
+const CHOSEN = pickVideo()
+// Some videos reach beyond the artwork: "areas" in work.json gives [left, top, width, height] in artwork pixels.
+const AREA = (WORK.areas || {})[CHOSEN]
 
 // Called once the AR engine has arrived, so the video never competes with it for bandwidth.
 let requested = false
@@ -38,7 +41,7 @@ export function loadVideo() {
   if (requested) return
   requested = true
   video.preload = 'auto'
-  const name = FILES + pickVideo(), small = name + '-lite.mp4', file = lite ? small : name + '.mp4'
+  const name = FILES + CHOSEN, small = name + '-lite.mp4', file = lite ? small : name + '.mp4'
   // If a copy fails, or sends nothing for a few seconds, move on to the next: lighter video, then the copy on this site.
   const copies = [...new Set([BASE + file, BASE + small, new URL('../' + small, location.href).href, new URL('../' + file, location.href).href])]
   let at = 0, quiet
@@ -68,8 +71,9 @@ const texture = new THREE.VideoTexture(video)
 texture.colorSpace = THREE.SRGBColorSpace
 const material = new THREE.MeshBasicMaterial({map: texture, transparent: true, opacity: 0, toneMapped: false})
 if (WORK.feather) { // soft edges, so the picture melts into the real wall
-  const n = 256, data = new Uint8Array(n * n * 4), r = WORK.width / WORK.height
-  const soft = (d) => { const t = Math.max(0, Math.min(1, d / WORK.feather)); return t * t * (3 - 2 * t) }
+  const n = 256, data = new Uint8Array(n * n * 4), r = AREA ? AREA[2] / AREA[3] : WORK.width / WORK.height
+  const edge = AREA ? WORK.feather * WORK.width / AREA[2] : WORK.feather
+  const soft = (d) => { const t = Math.max(0, Math.min(1, d / edge)); return t * t * (3 - 2 * t) }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = x / (n - 1), v = y / (n - 1), a = 255 * soft(Math.min(u, 1 - u)) * soft(Math.min(v, 1 - v) / r)
     data.fill(a, (y * n + x) * 4, (y * n + x) * 4 + 4)
@@ -78,7 +82,14 @@ if (WORK.feather) { // soft edges, so the picture melts into the real wall
   material.alphaMap.magFilter = material.alphaMap.minFilter = THREE.LinearFilter
   material.alphaMap.needsUpdate = true
 }
-export const makePlane = () => new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material)
+export const makePlane = () => {
+  const shape = new THREE.PlaneGeometry(1, 1)
+  if (AREA) {
+    const [x, y, w, h] = AREA, W = WORK.width, H = WORK.height
+    shape.scale(w / W, h / H, 1).translate((x + w / 2) / W - 0.5, 0.5 - (y + h / 2) / H, 0)
+  }
+  return new THREE.Mesh(shape, material)
+}
 
 // Match the room's light: compare the wall seen by the camera with the wall in the artwork, and tint the video.
 const probe = document.createElement('canvas').getContext('2d', {willReadFrequently: true})
