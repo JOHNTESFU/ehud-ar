@@ -64,7 +64,9 @@ const sceneModule = () => {
         outOfView = active.size || frustum.intersectsBox(box.setFromObject(plane)) ? 0 : outOfView + dt
       }
       // With room tracking the picture stays put until you look away; without it, it hides when recognition stops.
-      if (room ? outOfView > 1 : !active.size) { placed = plane.visible = false; outOfView = 0; steady.reset(); lost() }
+      // If the phone has lost the room and cannot see the mural either, hide the picture instead of letting it float about.
+      const lostRoom = room && steady.follow > 0 && now - lastSeen > 600
+      if (room ? outOfView > 1 || lostRoom : !active.size) { placed = plane.visible = false; outOfView = 0; steady.reset(); lost() }
     },
     onCameraStatusChange: ({status, video}) => { if (video) feed = video; if (status === 'failed') fail(CAMERA_HELP) },
     listeners: [
@@ -74,17 +76,36 @@ const sceneModule = () => {
     ],
   }
 }
-// Draw resolution: starts sharp, then steps down if the phone cannot keep up.
+// Draw resolution: starts sharp, then drops once, straight to what the phone can manage.
+// The engine draws one frame at the wrong zoom whenever the canvas changes size, so a still copy covers that moment.
 const STEPS = [2, 1.5, 1.25, 1]
-let step = lite ? 1 : 0, frames = 0, elapsed = 0, warm = 0
+let step = lite ? 1 : 0, frames = 0, elapsed = 0, warm = 0, resizeSoon = false, covered = 0
+const cover = Object.assign(document.createElement('canvas'), {hidden: true})
+cover.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'
+canvas.after(cover)
 function pace(dt) {
-  if ((warm += dt) < 2 || document.hidden) return // ignore start-up
+  if ((warm += dt) < 1.5 || document.hidden) return // ignore start-up
   frames++; elapsed += dt
-  if (elapsed < 2.5) return
-  if (frames / elapsed < 24 && step < STEPS.length - 1) { step++; warm = 0; fit() }
+  if (elapsed < 2) return
+  const fps = frames / elapsed
+  if (fps < 24 && step < STEPS.length - 1) { step = Math.min(STEPS.length - 1, step + (fps < 14 ? 3 : fps < 19 ? 2 : 1)); warm = -8; resizeSoon = true }
   frames = elapsed = 0
 }
-const fit = () => { const r = Math.min(devicePixelRatio, STEPS[step]); canvas.width = innerWidth * r; canvas.height = innerHeight * r }
+// The canvas is as tall as the screen with the address bar hidden (100lvh), so the bar sliding in and out changes nothing.
+const fit = () => {
+  const r = Math.min(devicePixelRatio, STEPS[step]), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r)
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+}
+const coverModule = {name: 'cover', onRender: () => {
+  if (covered && !--covered) cover.hidden = true
+  if (!resizeSoon) return
+  resizeSoon = false
+  cover.width = canvas.width; cover.height = canvas.height
+  cover.style.width = canvas.clientWidth + 'px'; cover.style.height = canvas.clientHeight + 'px'
+  cover.getContext('2d').drawImage(canvas, 0, 0)
+  cover.hidden = false; covered = 4
+  fit()
+}}
 addEventListener('resize', () => setTimeout(fit, 100))
 
 let added = false
@@ -93,7 +114,7 @@ onStart(async () => {
   if (added) XR8.stop()
   XR8.XrController.configure({imageTargetData: targets, disableWorldTracking: !room, enableLighting: false})
   fit()
-  if (!added) XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), sceneModule()])
+  if (!added) XR8.addCameraPipelineModules([XR8.GlTextureRenderer.pipelineModule(), XR8.Threejs.pipelineModule(), XR8.XrController.pipelineModule(), sceneModule(), coverModule])
   added = true
   XR8.run({canvas, allowedDevices: XR8.XrConfig.device().ANY})
 })
