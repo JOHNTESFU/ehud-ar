@@ -54,6 +54,8 @@ const works = [
   ...fs.readdirSync('works').filter((n) => fs.existsSync(`works/${n}/work.json`)).map((n) => (
     {...JSON.parse(fs.readFileSync(`works/${n}/work.json`)), slug: n, ar: n, folder: `works/${n}/`, full: `works/${n}/art.jpg`})),
 ].sort((a, b) => b.order - a.order) // newest first
+// A designed QR code (qr.png and qr.webp beside the artwork) is used if there is one; otherwise a plain one is drawn.
+const qr = (w) => fs.existsSync(w.folder + 'qr.png') && fs.existsSync(w.folder + 'qr.webp')
 const site = (title, up, style, body) => `<!doctype html>
 <html lang="en">
 <head>
@@ -92,7 +94,7 @@ for (const w of works) {
 h1{margin:6px 0 24px;overflow-wrap:anywhere}
 .cols{display:grid;grid-template-columns:${w.width > w.height ? 'minmax(0,1fr)' : 'auto'} 260px;gap:32px;align-items:start;justify-content:start}
 .cols>.shot{width:auto;max-width:100%;max-height:84vh}
-aside{display:grid;gap:14px}aside canvas{width:100%!important;height:auto!important;border-radius:8px;display:block}
+aside{display:grid;gap:14px}#qr{width:100%!important;height:auto!important;border-radius:8px;display:block}
 aside ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
 @media (max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}aside{max-width:360px}}
 @media (pointer:coarse){#open{order:-1;background:var(--accent);border-color:var(--accent)}#save{background:var(--panel-2);border-color:var(--line-2)}}`, `<a class="back" href="${up}">All murals</a>
@@ -100,13 +102,22 @@ aside ol{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
 <div class="cols">
 ${img(w, w.full, up)}
 <aside>
-<canvas id="qr" role="img" aria-label="QR code that opens ${w.name} in AR"></canvas>
+${qr(w) ? `<img id="qr" src="${CDN}${w.folder}qr.webp" onerror="this.onerror=null;this.src='${up}${w.folder}qr.webp'" alt="QR code that opens ${w.name} in AR" width="640" height="640">` : `<canvas id="qr" role="img" aria-label="QR code that opens ${w.name} in AR"></canvas>`}
 <button id="save" class="btn primary">Download QR code</button>
 <a id="open" class="btn" href="${up}${w.ar}/">Open in AR</a>
 <ol class="muted"><li>Scan the code with your phone.</li><li>Tap Start and allow the camera.</li><li>Point the phone at the mural, or at the picture on this page.</li></ol>
 </aside>
 </div>
-<script src="${CDN}vendor/qrcode.js" onerror="var s=document.createElement('script');s.src='${up}vendor/qrcode.js';s.onload=drawQR;document.head.appendChild(s)" onload="drawQR()" async></script>
+${qr(w) ? `<script>
+document.getElementById('save').onclick = async function () {
+  var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw 0; return r.blob() }) }
+  var file = await get('${CDN}${w.folder}qr.png').catch(function () { return get('${up}${w.folder}qr.png') })
+  var a = document.createElement('a')
+  a.href = URL.createObjectURL(file)
+  a.download = '${w.slug}-ar-qr.png'
+  a.click()
+}
+</script>` : `<script src="${CDN}vendor/qrcode.js" onerror="var s=document.createElement('script');s.src='${up}vendor/qrcode.js';s.onload=drawQR;document.head.appendChild(s)" onload="drawQR()" async></script>
 <script>
 function drawQR() {
   var link = document.getElementById('open').href, look = {margin: 4, errorCorrectionLevel: 'Q'}
@@ -118,5 +129,5 @@ function drawQR() {
     a.click()
   }
 }
-</script>`))
+</script>`}`))
 }
