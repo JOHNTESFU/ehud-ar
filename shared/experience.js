@@ -38,9 +38,23 @@ export function loadVideo() {
   if (requested) return
   requested = true
   video.preload = 'auto'
-  const file = FILES + pickVideo() + (lite ? '-lite.mp4' : '.mp4')
-  video.addEventListener('error', () => { video.src = '../' + file; if (visible) play() }, {once: true}) // backup copy
-  video.src = BASE + file
+  const name = FILES + pickVideo(), small = name + '-lite.mp4', file = lite ? small : name + '.mp4'
+  // If a copy fails, or sends nothing for a few seconds, move on to the next: lighter video, then the copy on this site.
+  const copies = [...new Set([BASE + file, BASE + small, new URL('../' + small, location.href).href, new URL('../' + file, location.href).href])]
+  let at = 0, quiet
+  const wait = () => { clearTimeout(quiet); if (video.readyState < 3 && at < copies.length - 1) quiet = setTimeout(next, 6000) }
+  const next = () => {
+    clearTimeout(quiet)
+    if (video.readyState >= 3 || at >= copies.length - 1) return
+    video.src = copies[++at]
+    wait()
+    if (visible) play()
+  }
+  video.addEventListener('error', next)
+  video.addEventListener('progress', () => { if (video.buffered.length) wait() })
+  video.addEventListener('canplay', () => clearTimeout(quiet))
+  video.src = copies[0]
+  wait()
   if (visible) play()
 }
 function play() {
