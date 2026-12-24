@@ -5,6 +5,7 @@ Scan a QR code, point the phone at the artwork, and the artwork plays in place.
 - `index.html`: the AR Page, a gallery of every mural
 - `murals/NAME/`: one page per mural with its picture and QR code
 - `8thwall/`: 8th Wall version (follows the room and the picture)
+- `map/`: Map wall, with three videos. Its files are in `works/map/`
 - `person/`: Person on the wall. Its files are in `works/person/`
 - `wall/`: the Teamwork wall. Its video, photo and settings are in `works/wall/`
 - `mindar/`: MindAR version (follows the picture only)
@@ -39,6 +40,12 @@ Because the commit is fixed, **changing a file is not enough**: follow the steps
 3. Run `./build.sh pages`, then commit and push again. This points the pages at the new files.
 
 Add `?lite` or `?full` to the link to force one version of the video.
+
+## Several videos for one mural
+List them in the mural's `work.json`, for example `"videos": ["art", "second", "third"]`, and put `NAME.mp4` and
+`NAME-lite.mp4` for each one in its folder (for the EHUD artwork: `works/ehud.json` and `assets/`). Each scan plays one
+at random, and never the same one twice in a row on the same phone. Add `?video=2` to the AR link to test a particular one.
+Every video must start on the picture of the mural.
 
 ## Tracking
 `shared/steady.js` combines the readings and removes shake. A mural can be recognised by up to four parts at once:

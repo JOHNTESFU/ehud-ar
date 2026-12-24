@@ -17,13 +17,28 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
 export const lite = params.has('lite') || (!params.has('full') &&
   (navigator.deviceMemory <= 4 || (!ios && navigator.hardwareConcurrency <= 4) || net.saveData || /2g|3g/.test(net.effectiveType || '')))
 
+// A mural can have several videos ("videos" in its work.json). Each visit plays one at random, never the same one
+// twice in a row on the same phone. ?video=2 on the link picks the second one, for testing.
+const VIDEOS = WORK.videos || ['art']
+function pickVideo() {
+  const asked = parseInt(params.get('video'), 10)
+  if (asked >= 1 && asked <= VIDEOS.length) return VIDEOS[asked - 1]
+  if (VIDEOS.length < 2) return VIDEOS[0]
+  const key = 'last-video:' + location.pathname
+  let last = null
+  try { last = localStorage.getItem(key) } catch {}
+  const fresh = VIDEOS.filter((v) => v !== last), pick = fresh[Math.floor(Math.random() * fresh.length)]
+  try { localStorage.setItem(key, pick) } catch {}
+  return pick
+}
+
 // Called once the AR engine has arrived, so the video never competes with it for bandwidth.
 let requested = false
 export function loadVideo() {
   if (requested) return
   requested = true
   video.preload = 'auto'
-  const file = FILES + (lite ? 'art-lite.mp4' : 'art.mp4')
+  const file = FILES + pickVideo() + (lite ? '-lite.mp4' : '.mp4')
   video.addEventListener('error', () => { video.src = '../' + file; if (visible) play() }, {once: true}) // backup copy
   video.src = BASE + file
   if (visible) play()
@@ -82,7 +97,7 @@ let lostAt = 0
 export function found() {
   if (lostAt && performance.now() - lostAt > 6000) video.currentTime = 0
   visible = true
-  $('sound').hidden = false
+  $('sound').hidden = !!WORK.silent
   if (video.readyState < 3) $('hint').textContent = 'Loading the animation'
   else $('hint').hidden = true
   if (requested) play()

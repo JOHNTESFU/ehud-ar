@@ -1,0 +1,223 @@
+{
+ "name": "Map wall",
+ "order": 4,
+ "title": "See the world wake up",
+ "steps": "Tap start, allow the camera, then hold your phone sideways and point it at the map.",
+ "hint": "Point your camera at the map",
+ "alt": "A black world map with planes on a pale wood wall",
+ "feather": 0.075,
+ "width": 1376,
+ "height": 760,
+ "silent": true,
+ "videos": [
+  "day-into-night",
+  "planes-take-off",
+  "living-continents"
+ ],
+ "wall": [
+  [
+   0.08,
+   0.95,
+   182,
+   162,
+   137
+  ],
+  [
+   0.08,
+   0.88,
+   184,
+   164,
+   139
+  ],
+  [
+   0.2,
+   0.95,
+   185,
+   167,
+   144
+  ],
+  [
+   0.2,
+   0.88,
+   189,
+   171,
+   147
+  ],
+  [
+   0.35,
+   0.95,
+   190,
+   172,
+   148
+  ],
+  [
+   0.35,
+   0.88,
+   192,
+   174,
+   150
+  ],
+  [
+   0.5,
+   0.95,
+   191,
+   175,
+   152
+  ],
+  [
+   0.5,
+   0.88,
+   193,
+   175,
+   152
+  ],
+  [
+   0.65,
+   0.95,
+   195,
+   180,
+   163
+  ],
+  [
+   0.65,
+   0.88,
+   200,
+   186,
+   168
+  ],
+  [
+   0.8,
+   0.95,
+   199,
+   186,
+   173
+  ],
+  [
+   0.8,
+   0.88,
+   184,
+   171,
+   158
+  ],
+  [
+   0.92,
+   0.95,
+   202,
+   190,
+   177
+  ],
+  [
+   0.92,
+   0.88,
+   204,
+   192,
+   178
+  ],
+  [
+   0.5,
+   0.3,
+   60,
+   56,
+   59
+  ],
+  [
+   0.55,
+   0.45,
+   197,
+   183,
+   170
+  ],
+  [
+   0.6,
+   0.7,
+   185,
+   172,
+   155
+  ],
+  [
+   0.65,
+   0.6,
+   199,
+   182,
+   166
+  ],
+  [
+   0.45,
+   0.9,
+   191,
+   173,
+   149
+  ],
+  [
+   0.03,
+   0.5,
+   128,
+   112,
+   101
+  ],
+  [
+   0.97,
+   0.5,
+   207,
+   194,
+   186
+  ],
+  [
+   0.2,
+   0.8,
+   190,
+   171,
+   148
+  ]
+ ],
+ "props": {
+  "left": 1,
+  "top": 190,
+  "width": 759,
+  "height": 1012,
+  "isRotated": true,
+  "originalWidth": 760,
+  "originalHeight": 1376
+ },
+ "targets": [
+  {
+   "image": "target.jpg",
+   "weight": 1,
+   "props": {
+    "left": 1,
+    "top": 190,
+    "width": 759,
+    "height": 1012,
+    "isRotated": true,
+    "originalWidth": 760,
+    "originalHeight": 1376
+   }
+  },
+  {
+   "image": "target-2.jpg",
+   "weight": 1,
+   "props": {
+    "left": 65,
+    "top": 0,
+    "width": 675,
+    "height": 900,
+    "isRotated": true,
+    "originalWidth": 760,
+    "originalHeight": 1376
+   }
+  },
+  {
+   "image": "target-3.jpg",
+   "weight": 1,
+   "props": {
+    "left": 65,
+    "top": 476,
+    "width": 675,
+    "height": 900,
+    "isRotated": true,
+    "originalWidth": 760,
+    "originalHeight": 1376
+   }
+  }
+ ]
+}

@@ -11,7 +11,7 @@ const page = (v, {head = '', stage, credit = '', work = JSON.parse(fs.readFileSy
 <title>EHUD AR</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>function backup(el, src) { var s = document.createElement('script'); s.src = src; s.async = true; if (el.dataset.preloadChunks) s.dataset.preloadChunks = el.dataset.preloadChunks; document.head.appendChild(s) }</script>
-${work.props ? `<script>window.WORK = ${JSON.stringify({...work, folder})}</script>\n` : ''}${head}<style>${css}</style>
+${work.props || work.videos ? `<script>window.WORK = ${JSON.stringify({...work, folder})}</script>\n` : ''}${head}<style>${css}</style>
 </head>
 <body><div class="ar">
 ${stage}
@@ -77,7 +77,7 @@ const img = (w, file, up, extra = '') => `<img class="shot" src="${CDN}${file}" 
 fs.writeFileSync('index.html', site('EHUD AR Page', '', `
 header{display:grid;gap:12px;margin-bottom:32px}header p{margin:0;font-size:16px;max-width:52ch}
 .wall{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:32px 20px}
-.wall li{flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*520px)}
+.wall li{flex:var(--r) 1 calc(var(--r)*190px);max-width:calc(var(--r)*380px)}
 .wall a{display:block;text-decoration:none}
 .wall .shot{border-radius:4px}
 .wall h2{margin-top:14px}.wall a:hover h2,.wall a:focus-visible h2{color:var(--bad-text)}
@@ -105,7 +105,7 @@ ${img(w, w.full, up)}
 ${qr(w) ? `<img id="qr" src="${CDN}${w.folder}qr.webp" onerror="this.onerror=null;this.src='${up}${w.folder}qr.webp'" alt="QR code that opens ${w.name} in AR" width="640" height="640">` : `<canvas id="qr" role="img" aria-label="QR code that opens ${w.name} in AR"></canvas>`}
 <button id="save" class="btn primary">Download QR code</button>
 <a id="open" class="btn" href="${up}${w.ar}/">Open in AR</a>
-<ol class="muted"><li>Scan the code with your phone.</li><li>Tap Start and allow the camera.</li><li>Point the phone at the mural, or at the picture on this page.</li></ol>
+<ol class="muted"><li>Scan the code with your phone.</li><li>Tap Start and allow the camera.</li><li>Point the phone at the mural, or at the picture on this page.</li>${(w.videos || []).length > 1 ? `<li>Scan again to see another of its ${w.videos.length} animations.</li>` : ''}</ol>
 </aside>
 </div>
 ${qr(w) ? `<script>
